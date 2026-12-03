@@ -40,3 +40,15 @@ workflows:
           (cd "$STAGE" && zip -qry "$CM_BUILD_DIR/output/ios12-unsigned.ipa" Payload)
     artifacts:
       - output/ios12-unsigned.ipa
+  ipa12-native:
+    name: IPA12 native compatibility build
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Test and build native compatibility library
+        script: bash native/build.sh
+    artifacts:
+      - output/libipa12compat.a
+      - output/*.txt
