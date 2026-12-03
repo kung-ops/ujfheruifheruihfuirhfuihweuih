@@ -1,0 +1,42 @@
+# Source-based build template. Requires an authorized, iOS 12-compatible Xcode project.
+# Xcode 15.4 is not in the standard Codemagic pool; arrange access before building.
+workflows:
+  ios12-unsigned:
+    name: iOS 12 unsigned source build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: '15.4'
+      vars:
+        XCODE_PROJECT: 'YourApp.xcodeproj'
+        XCODE_SCHEME: 'YourApp'
+        XCODE_PRODUCT: 'YourApp.app'
+    scripts:
+      - name: Validate source and toolchain
+        script: |
+          set -euo pipefail
+          test -d "$XCODE_PROJECT" || { echo "Add the authorized Xcode source project and configure project, scheme and product names."; exit 1; }
+          xcodebuild -version
+          xcodebuild -version | grep -q '^Xcode 15\.4$'
+      - name: Build unsigned iOS 12 app from source
+        script: |
+          set -euo pipefail
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$CM_BUILD_DIR/derived" \
+            IPHONEOS_DEPLOYMENT_TARGET=12.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            'CODE_SIGN_IDENTITY=' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO build
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP="$CM_BUILD_DIR/derived/Build/Products/Release-iphoneos/$XCODE_PRODUCT"
+          test -d "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = '12.0'
+          mkdir -p "$CM_BUILD_DIR/output" 
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          mkdir -p "$STAGE/Payload"
+          ditto "$APP" "$STAGE/Payload/$XCODE_PRODUCT"
+          (cd "$STAGE" && zip -qry "$CM_BUILD_DIR/output/ios12-unsigned.ipa" Payload)
+    artifacts:
+      - output/ios12-unsigned.ipa
