@@ -1,0 +1,8 @@
+build/
+artifacts/
+__pycache__/
+*.pyc
+*.xcodeproj/
+ios/Info.plist
+fixtures/*.macho
+*.ipa

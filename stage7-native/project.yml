@@ -1,0 +1,33 @@
+name: NativeEmulatorLab
+options:
+  deploymentTarget:
+    iOS: '15.0'
+targets:
+  NativeEmulatorLab:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/main.m
+      - path: native/guest.c
+      - path: native/guest.h
+      - path: native/selftest.c
+      - path: native/selftest.h
+      - path: ios/LaunchScreen.storyboard
+        buildPhase: resources
+      - path: fixtures/standalone.macho
+        buildPhase: resources
+      - path: fixtures/hello.macho
+        buildPhase: resources
+    info:
+      path: ios/Info.plist
+      properties:
+        CFBundleDisplayName: ARM64 Lab
+        CFBundleShortVersionString: '1.0'
+        CFBundleVersion: '1'
+        UILaunchStoryboardName: LaunchScreen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.compatlab.nativeemu
+        CLANG_ENABLE_OBJC_ARC: YES
+        GCC_C_LANGUAGE_STANDARD: c11
+    scheme: {}

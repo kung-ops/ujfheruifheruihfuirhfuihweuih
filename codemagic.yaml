@@ -52,3 +52,41 @@ workflows:
     artifacts:
       - output/libipa12compat.a
       - output/*.txt
+  native-emulator-lab:
+    name: Native ARM64 Lab - simulator build
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: arm64-emulator
+          include: true
+          source: true
+    scripts:
+      - name: Run native and host tests
+        script: bash stage7-native/test.sh
+      - name: Install XcodeGen if missing
+        script: command -v xcodegen || brew install xcodegen
+      - name: Build native UIKit simulator app
+        script: bash stage7-native/tools/build-ios.sh modern
+    artifacts:
+      - stage7-native/artifacts/*.zip
+  native-emulator-ios12:
+    name: Native ARM64 Lab - iOS 12 unsigned device build (legacy Xcode required)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: '15.4'
+    scripts:
+      - name: Run native and host tests
+        script: bash stage7-native/test.sh
+      - name: Install XcodeGen if missing
+        script: command -v xcodegen || brew install xcodegen
+      - name: Build and verify unsigned iOS 12 test host
+        script: bash stage7-native/tools/build-ios.sh legacy
+    artifacts:
+      - stage7-native/artifacts/*.ipa
+      - stage7-native/artifacts/*.txt
